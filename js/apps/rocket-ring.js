@@ -173,7 +173,12 @@ function init(el, D) {
 
     const part = new T.Mesh(geo, mats.chrome), mirror = new T.Mesh(geo, reflMats.chrome);
     part.castShadow = part.receiveShadow = true;
-    const spin = new T.Group(); spin.add(part); scene.add(spin);
+    // black outline: CAD feature edges plus a back-face shell pushed out along the normals for the silhouette
+    const edges = new T.LineSegments(new T.EdgesGeometry(geo, 28), new T.LineBasicMaterial({color: 0x000000, transparent: true, opacity: .85}));
+    const hullMat = new T.MeshBasicMaterial({color: 0x000000, side: T.BackSide});
+    hullMat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed += normalize(normal) * 1.0;'); };
+    const hull = new T.Mesh(geo, hullMat);
+    const spin = new T.Group(); spin.add(part, edges, hull); scene.add(spin);
     const spinR = new T.Group(); spinR.add(mirror); spinR.scale.y = -1; scene.add(spinR);
     const disc = new T.Mesh(new T.CircleGeometry(118, 96), new T.MeshBasicMaterial({map: discTexture(T), transparent: true, depthWrite: false}));
     disc.rotation.x = -Math.PI / 2; disc.renderOrder = 2; scene.add(disc);
@@ -181,7 +186,7 @@ function init(el, D) {
     halo.rotation.x = -Math.PI / 2; halo.position.y = .3; scene.add(halo);
 
     api.setMat = id => {
-      if (!mats[id]) return; api.mat = id; part.material = mats[id]; mirror.material = reflMats[id];
+      if (!mats[id]) return; api.mat = id; part.material = mats[id]; mirror.material = reflMats[id]; edges.visible = hull.visible = id !== 'wire';
       matBtns.forEach(b => { const on = b.dataset.mat === id; b.classList.toggle('fj-button--aero', on); b.classList.toggle('fj-button--glass', !on); });
     };
     function size() {
