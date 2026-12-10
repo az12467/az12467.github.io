@@ -100,8 +100,8 @@ function loadMesh() {
 function studioEnv(T, renderer) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
   const sky = g.createLinearGradient(0, 0, 0, 512);   // neutral grey studio, so the metal keeps its true colour
-  sky.addColorStop(0, '#ffffff'); sky.addColorStop(.3, '#e3e7ec'); sky.addColorStop(.47, '#c4cbd3');
-  sky.addColorStop(.5, '#f4f7fa'); sky.addColorStop(.53, '#9aa2ac'); sky.addColorStop(.8, '#6c747e'); sky.addColorStop(1, '#4a525c');
+  sky.addColorStop(0, '#ffffff'); sky.addColorStop(.3, '#cfd5dc'); sky.addColorStop(.47, '#8a939e');
+  sky.addColorStop(.5, '#f4f7fa'); sky.addColorStop(.53, '#6a737e'); sky.addColorStop(.8, '#363d46'); sky.addColorStop(1, '#1a1f25');
   g.fillStyle = sky; g.fillRect(0, 0, 1024, 512);
   g.fillStyle = '#ffffff';
   for (const [x, w] of [[60, 170], [400, 130], [690, 210]]) { g.globalAlpha = 1; g.fillRect(x, 50, w, 80); g.globalAlpha = .45; g.fillRect(x - 14, 36, w + 28, 108); }
@@ -133,33 +133,46 @@ function init(el, D) {
     if (api.stopped) return;
     try { renderer = new T.WebGLRenderer({canvas, antialias: true, alpha: true}); }
     catch (e) { return fail('This browser can\'t show 3D models (WebGL is off).'); }
-    renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; renderer.outputColorSpace = T.SRGBColorSpace;
+    renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.outputColorSpace = T.SRGBColorSpace;
     const scene = new T.Scene(); scene.environment = studioEnv(T, renderer);
     const cam = new T.PerspectiveCamera(32, 1, 5, 3000);
-    scene.add(new T.HemisphereLight(0xffffff, 0x8a929c, .9));
-    const key = new T.DirectionalLight(0xffffff, 1.8); key.position.set(160, 260, 200); scene.add(key);
-    const fill = new T.DirectionalLight(0xffffff, .7); fill.position.set(-220, 120, 160); scene.add(fill);
-    const rim = new T.DirectionalLight(0x9fd8ff, .8); rim.position.set(-200, 80, -220); scene.add(rim);
+    scene.add(new T.HemisphereLight(0xffffff, 0x2a3038, .35));
+    const key = new T.DirectionalLight(0xffffff, 2.8); key.position.set(150, 280, 120); key.target.position.set(0, 40, 0); scene.add(key, key.target);
+    key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .8; key.shadow.radius = 3;
+    Object.assign(key.shadow.camera, {left: -120, right: 120, top: 120, bottom: -120, near: 100, far: 600}); key.shadow.camera.updateProjectionMatrix();
+    const fill = new T.DirectionalLight(0xffffff, .3); fill.position.set(-220, 120, 160); scene.add(fill);
+    const rim = new T.DirectionalLight(0x9fd8ff, 1.1); rim.position.set(-200, 80, -220); scene.add(rim);
 
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.BufferAttribute(M.pos, 3));
     geo.setAttribute('normal', new T.InterleavedBufferAttribute(new T.InterleavedBuffer(M.nrm, 4), 3, 0, true));
     geo.setIndex(new T.BufferAttribute(M.idx, 1));
+    // baked shade: surfaces facing into the ring or downward get darker, so the inside reads as depth
+    const col = new Float32Array(M.nv * 3);
+    for (let i = 0; i < M.nv; i++) {
+      const x = M.pos[i * 3], z = M.pos[i * 3 + 2], nx = M.nrm[i * 4] / 127, ny = M.nrm[i * 4 + 1] / 127, nz = M.nrm[i * 4 + 2] / 127;
+      const r = Math.hypot(x, z) || 1, inward = Math.max(0, -(nx * x + nz * z) / r), down = Math.max(0, -ny);
+      const v = Math.max(.35, 1 - .5 * inward - .35 * down - .25 * (1 - r / 76.2));
+      col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = v;
+    }
+    geo.setAttribute('color', new T.BufferAttribute(col, 3));
     geo.computeBoundingBox(); const bb = geo.boundingBox, h = bb.max.y - bb.min.y;
     geo.translate(0, -(bb.min.y + h / 2), 0);
     poly.textContent = `▲ ${(M.ni / 3).toLocaleString()} polygons`;
     el.querySelector('.pc').textContent = (M.ni / 3 / 1000).toFixed(1) + 'k';
 
     const mats = {
-      chrome: new T.MeshStandardMaterial({color: 0xf2f4f7, metalness: 1, roughness: .1}),
-      alu: new T.MeshStandardMaterial({color: 0xd4d9df, metalness: .9, roughness: .38}),
-      blue: new T.MeshStandardMaterial({color: 0x1d6fe0, metalness: .9, roughness: .2}),
+      chrome: new T.MeshStandardMaterial({color: 0xf2f4f7, metalness: 1, roughness: .12, vertexColors: true}),
+      alu: new T.MeshStandardMaterial({color: 0xd4d9df, metalness: .9, roughness: .35, vertexColors: true}),
+      blue: new T.MeshStandardMaterial({color: 0x1d6fe0, metalness: .9, roughness: .2, vertexColors: true}),
       wire: new T.MeshBasicMaterial({color: 0x46f2ff, wireframe: true, transparent: true, opacity: .55, toneMapped: false, blending: T.AdditiveBlending, depthWrite: false}),
     };
     const reflMats = {};
     for (const k in mats) { reflMats[k] = mats[k].clone(); reflMats[k].transparent = true; reflMats[k].opacity = k === 'wire' ? .14 : .3; reflMats[k].depthWrite = false; }
 
     const part = new T.Mesh(geo, mats.chrome), mirror = new T.Mesh(geo, reflMats.chrome);
+    part.castShadow = part.receiveShadow = true;
     const spin = new T.Group(); spin.add(part); scene.add(spin);
     const spinR = new T.Group(); spinR.add(mirror); spinR.scale.y = -1; scene.add(spinR);
     const disc = new T.Mesh(new T.CircleGeometry(118, 96), new T.MeshBasicMaterial({map: discTexture(T), transparent: true, depthWrite: false}));
