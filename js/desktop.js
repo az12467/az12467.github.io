@@ -17,7 +17,7 @@ const screen = document.createElement('div'); screen.id = 'screen';
 screen.innerHTML = `
   <div id="wall"></div><div id="bubbles"></div>
   <div id="icons"></div>
-  ${SITE.hint ? `<div id="hintTip" class="fj-glass fj-highlight"><img src="${icon(SITE.hint.icon || 'help')}" alt="">${esc(SITE.hint.text || SITE.hint)}</div>` : ''}
+  ${SITE.hint ? `<div id="hintTip" class="fj-glass fj-highlight"><i class="tip-arrow"></i><img src="${icon(SITE.hint.icon || 'help')}" alt="">${esc(SITE.hint.text || SITE.hint)}</div>` : ''}
   <div id="gadgets"></div>
   <div id="wins"></div>
   <div id="tourBanner" class="fj-glass fj-highlight"><img src="${icon('play')}" alt="">${esc(SITE.tour?.banner || 'Self-running tour · click anywhere to take over')}</div>
