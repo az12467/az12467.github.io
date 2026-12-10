@@ -99,13 +99,13 @@ function loadMesh() {
 // a 2000s photo-studio environment: bright softboxes overhead, blue horizon, dark glossy floor
 function studioEnv(T, renderer) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
-  const sky = g.createLinearGradient(0, 0, 0, 512);
-  sky.addColorStop(0, '#ffffff'); sky.addColorStop(.22, '#cfe3f7'); sky.addColorStop(.44, '#4f8fd6');
-  sky.addColorStop(.5, '#bfe6ff'); sky.addColorStop(.53, '#1b3f73'); sky.addColorStop(.75, '#081a36'); sky.addColorStop(1, '#02060f');
+  const sky = g.createLinearGradient(0, 0, 0, 512);   // neutral grey studio, so the metal keeps its true colour
+  sky.addColorStop(0, '#ffffff'); sky.addColorStop(.3, '#e3e7ec'); sky.addColorStop(.47, '#c4cbd3');
+  sky.addColorStop(.5, '#f4f7fa'); sky.addColorStop(.53, '#9aa2ac'); sky.addColorStop(.8, '#6c747e'); sky.addColorStop(1, '#4a525c');
   g.fillStyle = sky; g.fillRect(0, 0, 1024, 512);
   g.fillStyle = '#ffffff';
-  for (const [x, w] of [[80, 150], [420, 110], [700, 190]]) { g.globalAlpha = .95; g.fillRect(x, 40, w, 70); g.globalAlpha = .5; g.fillRect(x - 10, 30, w + 20, 90); }
-  g.globalAlpha = .85; g.fillStyle = '#9ff0ff'; g.fillRect(0, 248, 1024, 6);
+  for (const [x, w] of [[60, 170], [400, 130], [690, 210]]) { g.globalAlpha = 1; g.fillRect(x, 50, w, 80); g.globalAlpha = .45; g.fillRect(x - 14, 36, w + 28, 108); }
+  g.globalAlpha = .5; g.fillStyle = '#bfefff'; g.fillRect(0, 250, 1024, 4);
   g.globalAlpha = 1;
   const tex = new T.CanvasTexture(c); tex.mapping = T.EquirectangularReflectionMapping; tex.colorSpace = T.SRGBColorSpace;
   const pm = new T.PMREMGenerator(renderer); const env = pm.fromEquirectangular(tex).texture; tex.dispose(); pm.dispose();
@@ -133,12 +133,13 @@ function init(el, D) {
     if (api.stopped) return;
     try { renderer = new T.WebGLRenderer({canvas, antialias: true, alpha: true}); }
     catch (e) { return fail('This browser can\'t show 3D models (WebGL is off).'); }
-    renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; renderer.outputColorSpace = T.SRGBColorSpace;
+    renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; renderer.outputColorSpace = T.SRGBColorSpace;
     const scene = new T.Scene(); scene.environment = studioEnv(T, renderer);
     const cam = new T.PerspectiveCamera(32, 1, 5, 3000);
-    scene.add(new T.HemisphereLight(0xcfe8ff, 0x0a1a33, .6));
-    const key = new T.DirectionalLight(0xffffff, 1.6); key.position.set(160, 260, 200); scene.add(key);
-    const rim = new T.DirectionalLight(0x6fc8ff, 1.2); rim.position.set(-200, 80, -220); scene.add(rim);
+    scene.add(new T.HemisphereLight(0xffffff, 0x8a929c, .9));
+    const key = new T.DirectionalLight(0xffffff, 1.8); key.position.set(160, 260, 200); scene.add(key);
+    const fill = new T.DirectionalLight(0xffffff, .7); fill.position.set(-220, 120, 160); scene.add(fill);
+    const rim = new T.DirectionalLight(0x9fd8ff, .8); rim.position.set(-200, 80, -220); scene.add(rim);
 
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.BufferAttribute(M.pos, 3));
@@ -150,8 +151,8 @@ function init(el, D) {
     el.querySelector('.pc').textContent = (M.ni / 3 / 1000).toFixed(1) + 'k';
 
     const mats = {
-      chrome: new T.MeshStandardMaterial({color: 0xffffff, metalness: 1, roughness: .05}),
-      alu: new T.MeshStandardMaterial({color: 0xc9d0d8, metalness: 1, roughness: .3}),
+      chrome: new T.MeshStandardMaterial({color: 0xf2f4f7, metalness: 1, roughness: .1}),
+      alu: new T.MeshStandardMaterial({color: 0xd4d9df, metalness: .9, roughness: .38}),
       blue: new T.MeshStandardMaterial({color: 0x1d6fe0, metalness: .9, roughness: .2}),
       wire: new T.MeshBasicMaterial({color: 0x46f2ff, wireframe: true, transparent: true, opacity: .55, toneMapped: false, blending: T.AdditiveBlending, depthWrite: false}),
     };
