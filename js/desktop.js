@@ -45,11 +45,18 @@ const winsEl = $('#wins');
 
 /* ---------- scale a 1600 px wide desktop to any screen; phones get a native-size layout ---------- */
 let W = 1600, H = 900, K = 1, phone = false;
+function viewSize() {   // the area really visible: browser toolbars, zoom and on-screen keyboards can hide part of innerHeight
+  const vv = window.visualViewport, de = document.documentElement;
+  const vw = Math.min(innerWidth, de.clientWidth || innerWidth, vv ? vv.width * vv.scale : innerWidth);
+  const vh = Math.min(innerHeight, de.clientHeight || innerHeight, vv ? vv.height * vv.scale : innerHeight);
+  return [Math.floor(vw), Math.floor(vh)];
+}
 function fit() {
-  phone = innerWidth < 800; document.body.classList.toggle('phone', phone);
-  if (phone) { K = 1; W = innerWidth; H = innerHeight; }
-  else { W = 1600; K = innerWidth / W; H = Math.max(760, Math.round(innerHeight / K)); if (H * K > innerHeight + 1) K = innerHeight / H; }
-  Object.assign(screen.style, {width: W + 'px', height: H + 'px', transform: `scale(${K})`, left: Math.max(0, (innerWidth - W * K) / 2) + 'px'});
+  const [vw, vh] = viewSize();
+  phone = vw < 800; document.body.classList.toggle('phone', phone);
+  if (phone) { K = 1; W = vw; H = vh; }
+  else { W = 1600; K = vw / W; H = Math.max(760, Math.floor(vh / K)); if (H * K > vh) K = vh / H; }
+  Object.assign(screen.style, {width: W + 'px', height: H + 'px', transform: `scale(${K})`, left: Math.max(0, (vw - W * K) / 2) + 'px'});
   const rows = Math.max(3, Math.floor((H - 52) / 116)); $('#icons').style.setProperty('--rows', rows);
   const hint = $('#hintTip'); if (hint) hint.style.left = (12 + Math.ceil(desk.length / rows) * 122 + 14) + 'px';
   Object.values(wins).forEach(w => phone ? maxNow(w) : clampWin(w.el));
@@ -399,7 +406,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') toggleStart(false); }
 /* ---------- go ---------- */
 const API = {openApp: launch, closeApp, closeAll, focusWin, minimize, restore, wins, apps: APPS, startTour, stopTour, icon, esc, reduce};
 window.Desktop = API;
-addEventListener('resize', fit); fit();
+addEventListener('resize', fit); window.visualViewport?.addEventListener('resize', fit); fit(); setTimeout(fit, 300);
 const first = (location.hash.match(/^#open=([\w-]+)/) || [])[1] || SITE.openOnLoad;
 if (first) openApp(first, {keepHint: true});
 })();
