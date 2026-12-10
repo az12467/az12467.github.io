@@ -232,8 +232,13 @@ a{color:#0b59a8}
 #screen .taskbar{width:100%;height:40px;z-index:50}
 #screen .startorb,#screen .startbutton{top:0}
 #screen .taskbaricons{max-width:none;top:0;left:64px}
-#screen .taskbarbutton{cursor:pointer}
+#screen .taskbarbutton{cursor:pointer;transition:background-color .25s ease,box-shadow .25s ease,outline-color .25s ease}
+#screen .taskbarbutton::before{transition:opacity .3s ease}
+#screen .taskbarbutton:hover::before{transition-duration:.15s}
+#screen .taskbarbutton > img{transition:transform .2s ease,filter .25s ease}
+#screen .taskbarbutton:hover > img{filter:brightness(1.06)}
 #screen .taskbarbutton.idle{outline:none!important;box-shadow:none!important;background-image:none!important;background-color:transparent!important}
+#screen .taskbarbutton.idle{transition:background-color .25s ease!important}
 #screen .taskbarbutton.idle:hover{background-color:#ffffff20!important}
 #screen .taskbarbutton > img{width:32px}
 .datetime{position:absolute;right:26px;top:0;height:40px;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;font-size:13px;line-height:1.25;text-shadow:0 0 6px rgba(0,0,0,.6)}
