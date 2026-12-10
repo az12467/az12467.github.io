@@ -17,7 +17,7 @@ window.SITE = {
     {icon: 'mail', title: 'Email me', href: 'mailto:you@example.com'},
   ],
   startMenu: {
-    programs: ['welcome', 'about', 'projects', 'tray', 'tray-demo', 'resume', 'notes'],
+    programs: ['welcome', 'about', 'projects', 'tray', 'tray-demo', 'rocket-ring', 'resume', 'notes'],
     places: ['contact', 'skills', 'recycle', {label: 'GitHub', icon: 'globe', href: 'https://github.com/your-username'}],
     footer: 'Built on a Windows 7 Aero theme',
   },
@@ -35,7 +35,7 @@ window.SITE = {
     autoExplore: true,                                 // starting state of the taskbar's Auto explore switch
     banner: 'Auto explore · click anywhere to take over',
     speed: 1,                                          // multiply every wait (0.5 = twice as fast)
-    steps: [{open: 'welcome', wait: 2.5}, {open: 'about', wait: 3}, {open: 'projects', wait: 2}, {open: 'tray-demo'}, {open: 'tray-renders', wait: 4.5}, {open: 'resume', wait: 3}, {open: 'contact', wait: 2.5}],
+    steps: [{open: 'welcome', wait: 2.5}, {open: 'about', wait: 3}, {open: 'projects', wait: 2}, {open: 'tray-demo'}, {open: 'tray-renders', wait: 4.5}, {open: 'rocket-ring'}, {open: 'resume', wait: 3}, {open: 'contact', wait: 2.5}],
   },
   kiosk: {fullscreenOnFirstClick: false, keepAwake: false},   // set both true for an exhibit screen
 
@@ -82,6 +82,7 @@ window.SITE = {
         {name: 'Live Demo', icon: 'media-player', open: 'tray-demo', note: 'Press the switch and watch the tray move.'},
         {name: 'CAD Renders', icon: 'library-pictures', open: 'tray-renders'},
         {name: 'Prototype Photos', icon: 'folder-pictures', open: 'tray-photos'},
+        {name: 'Retention Ring 3D', icon: 'gears', open: 'rocket-ring', note: 'Rocketry · spin the real CAD part in 3D.'},
         {name: 'Next project', icon: 'folder', note: 'Add your next project here.'},
         {name: 'Code on GitHub', icon: 'globe', href: 'https://github.com/your-username'},
       ],
@@ -112,6 +113,7 @@ window.SITE = {
         <p>Team: Dhruv Nambiar, Mhd Aziz Haydar, Alex Zou, Matteo Nemerosky, Leonid Makarov.</p>`,
     },
     'tray-demo': Object.assign({title: 'Serving Tray · Live Demo', label: 'Live Demo', icon: 'media-player', w: 1080, h: 600, badge: true}, window.ServingTray && window.ServingTray.demoApp),
+    'rocket-ring': Object.assign({title: 'Retention Ring - 3D Viewer', label: 'Rocket Ring 3D', icon: 'gears', w: 1080, h: 620, badge: true}, window.RocketRing && window.RocketRing.app),
     'tray-renders': {
       type: 'gallery', title: 'CAD Renders - Windows Photo Viewer', label: 'CAD Renders', icon: 'library-pictures', w: 960, h: 650, autoplay: true, desktop: false,
       images: [
