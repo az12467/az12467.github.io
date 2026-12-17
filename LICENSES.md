@@ -7,3 +7,5 @@
 - **Aero Sans** (`assets/fonts/`): stand-in for Segoe UI. Check its source's licence. The CSS uses a real Segoe UI first if the visitor has it installed.
 - **Source Code Pro**: SIL Open Font License 1.1.
 - **Serving tray sample**: GNG2101 Design Bureau B1.4 (Dhruv Nambiar, Mhd Aziz Haydar, Alex Zou, Matteo Nemerosky, Leonid Makarov), University of Ottawa.
+
+- `assets/fonts/InterVariable.woff2`: Inter by Rasmus Andersson, SIL Open Font License 1.1 (see `assets/fonts/LICENSE-Inter.txt`). Used as the San Francisco look-alike in the Photography app; Apple devices use their own system San Francisco font instead.

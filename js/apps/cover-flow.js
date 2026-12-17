@@ -7,12 +7,16 @@ const P = DATA.photos;
 const INSTAGRAM = 'https://www.instagram.com/alex_907__/';
 
 const css = `
+@font-face{font-family:'Inter Apple';src:url(assets/fonts/InterVariable.woff2) format('woff2');font-weight:100 900;font-display:swap}
+.cf{--sf:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Inter Apple','Helvetica Neue',Helvetica,Arial,sans-serif;font-family:var(--sf);
+  -webkit-font-smoothing:antialiased}
+.window-body .cf,.window-body .cf *{font-family:var(--sf)}
 .cf{position:relative;display:flex;flex-direction:column;height:100%;overflow:hidden;user-select:none;-webkit-user-select:none;outline:none;
   background:linear-gradient(#3a3f46 0%,#17191c 30%,#060607 62%,#000 100%);color:#fff}
 .cf:before{content:'';position:absolute;left:0;right:0;top:0;height:34%;pointer-events:none;
   background:radial-gradient(70% 100% at 50% 0%,rgba(150,200,255,.16),rgba(150,200,255,0) 70%)}
 .cf .bar{position:relative;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 14px 0;flex-wrap:wrap}
-.cf .bar .lbl{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#8d98a6;margin-right:4px}
+.cf .bar .lbl{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8d98a6;margin-right:4px}
 .cf .chip{cursor:pointer;font-size:13px;padding:4px 12px;border-radius:12px;color:#dfe7ef;white-space:nowrap;
   background:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.04) 50%,rgba(255,255,255,0) 51%,rgba(255,255,255,.08));
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.35),0 1px 3px rgba(0,0,0,.6);transition:background .2s,color .2s}
@@ -36,17 +40,16 @@ const css = `
 .cf .back{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;gap:9px;padding:6% 8%;box-sizing:border-box;
   background:linear-gradient(160deg,#2b3846 0%,#0f1720 55%,#05080c 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.5);cursor:pointer}
 .cf .back:before{content:'';position:absolute;left:0;right:0;top:0;height:42%;pointer-events:none;border-radius:0 0 50% 50%/0 0 16% 16%;background:linear-gradient(rgba(255,255,255,.17),rgba(255,255,255,.02))}
-.cf .back .ser{font:italic 900 1.7em/1 'Aero Sans','Arial Black',Arial,sans-serif;text-transform:uppercase;letter-spacing:.01em;
-  background:linear-gradient(#fff 0%,#e6eef7 45%,#8ea3bb 55%,#dfe9f4 75%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #000)}
-.cf .back .blurb{font-size:.92em;line-height:1.35;color:#a9bed3}
-.cf .back .cap{font-size:1.05em;line-height:1.35;color:#fff}
-.cf .back .meta{font:.78em/1.3 'Source Code Pro',Consolas,monospace;color:#6fd3ff;letter-spacing:.04em}
+.cf .back .ser{font-size:1.75em;line-height:1.05;font-weight:700;letter-spacing:-.025em;color:#fff}
+.cf .back .blurb{font-size:.92em;line-height:1.35;font-weight:400;letter-spacing:-.01em;color:rgba(235,240,247,.62)}
+.cf .back .cap{font-size:1.08em;line-height:1.3;font-weight:600;letter-spacing:-.015em;color:#fff}
+.cf .back .meta{font-size:.8em;line-height:1.3;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:0;color:#2997ff}
 .cf .back .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.cf .back .acts a{font-size:.85em;cursor:pointer;color:#fff;text-decoration:none;padding:5px 11px;border-radius:11px;
+.cf .back .acts a{font-size:.85em;font-weight:500;letter-spacing:-.01em;cursor:pointer;color:#fff;text-decoration:none;padding:5px 11px;border-radius:11px;
   background:linear-gradient(#7cc4ff,#2a86e0 50%,#0f62c4 51%,#3aa0ff);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 1px 3px rgba(0,0,0,.6)}
 .cf .back .acts a.gl{background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.06) 50%,rgba(255,255,255,0) 51%,rgba(255,255,255,.1))}
 .cf .info{position:relative;z-index:2;text-align:center;padding:0 20px;min-height:44px}
-.cf .info b{display:block;font-size:15px;font-weight:600;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf .info b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cf .info span{display:block;margin-top:3px;font-size:13px;color:#8b95a1}
 .cf .info span i{font-style:normal;color:#5fbfff}
 .cf .sbar{position:relative;z-index:2;display:flex;align-items:center;gap:6px;margin:8px auto 12px;width:min(62%,560px)}
@@ -91,7 +94,7 @@ function init(el, D) {
     it.innerHTML = `<div class="refl"><img alt="" src="${esc(p.thumb)}" loading="lazy" draggable="false"></div>
       <div class="flip"><div class="face front"><img alt="${esc(p.caption)}" src="${esc(p.thumb)}" loading="lazy" draggable="false"><div class="shade"></div></div>
       <div class="face back"><div class="ser">${esc(ser.title)}</div><div class="blurb">${esc(ser.blurb)}</div><div class="cap">${esc(p.caption)}</div>
-        <div class="meta">${String(i + 1).padStart(2, '0')} / ${n}</div>
+        <div class="meta">${i + 1} of ${n}</div>
         <div class="acts"><a data-act="full">View full size</a><a class="gl" href="${INSTAGRAM}" target="_blank" rel="noopener">More on Instagram</a></div></div></div>`;
     stage.appendChild(it);
     return {it, flip: it.querySelector('.flip'), refl: it.querySelector('.refl'), shade: it.querySelector('.shade'), front: it.querySelector('.front img'), big: false, a: p.w / p.h};
